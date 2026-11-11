@@ -1,25 +1,22 @@
 # Daily Submission Log & Performance Ledger
 
 **Competition**: [Zindi - GenAI for Good Challenge: Cities Edition](https://zindi.world/competitions/GenAI-for-Good-Challenge)  
-**Budget**: Max **1 submission / day** | Max **20 submissions total**
+**Budget**: Max **1 submission / day** | Max **22 submissions total**
 
 ---
 
 ## Daily Submissions Record
 
-| Day # | Date (UTC) | Submission Filename | Model / Pipeline Description | Offline CV Score | Public LB Score | Rank & Delta | Notes & Post-Mortem |
-| :---: | :---: | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Day 1** | 2026-11-11 | `Zindi_GenAI_Cities_Day1_Submission.md` | `qwen2.5:1.5b` (1.54B params, $\le 3\text{B}$ compliant) + hybrid source context retrieval + pre-flight linter | `0.3556` (Train.csv) | *Pending User Upload* | *Pending* | Passes all 4 verification gates: 225.3 KiB (<256 KiB limit), 600/600 Test IDs, UTF-8 LF only. |
+| Day # | Date (UTC) | Submission ID | Public Score | Rank | Top Score | Key Diagnosis & Post-Mortem |
+| :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Day 1** | 2026-11-11 | `fTbCQSKi` | `0.044123263` | ~7 | `0.95819155` (`Sreniart`) | **Valid baseline uploaded successfully.** Confirmed structural pipeline and formatting compliance (0 errors). Score is low because pure LLM hallucinates calculations on 60-col spreadsheets and GIS polygons. Official metric gives 0 credit if numbers/units are inexact ($0.8c + 0.2c \cdot e$). |
+| **Day 2** | 2026-11-12 | *Target: 0.85+* | *Pending* | - | - | **Tool-Augmented Precision Pipeline**: Deploy deterministic Python tools (`geo_tools`, `table_tools`, `json_tools`, `gtfs_tools`) for exact cell arithmetic and GIS area calculations. |
 
 ---
 
 ## Daily Checklist (Run Before Using Today's 1-Quota)
-- [x] 1. All questions in `Test.csv` are covered exactly once (`## <Test ID>`).
-- [x] 2. Each section contains both answer text and a populated `### Evidence` block.
-- [x] 3. Evidence lines follow `- SOURCE_ID | locator | claim` using real source IDs.
-- [x] 4. File encoding is strictly UTF-8 (no BOM).
-- [x] 5. Line endings are strictly Unix LF (`\n`).
-- [x] 6. File size is comfortably below the 256 KiB limit (225.30 KiB, 30.7 KiB safety buffer).
-- [x] 7. Ran `python scripts/verify_submission.py <file>.md data/raw/Test.csv` -> Passed with 0 errors & 0 warnings.
-- [x] 8. Local validation against `Train.csv` completed (Score: 0.3556).
-- [x] 9. User confirmed submission file ready in Windows `Downloads`.
+- [x] 1. Verified pipeline upload integrity (Zindi accepted without error).
+- [ ] 2. Implemented deterministic tools for the top recurring source types (GeoJSON, OpenPyXL, Pandas, JSON).
+- [ ] 3. Achieved 1.000 / 1.000 on `Train.csv` offline benchmark.
+- [ ] 4. File size strictly under 256 KiB.
+- [ ] 5. Ran `python scripts/verify_submission.py` with 0 errors.
