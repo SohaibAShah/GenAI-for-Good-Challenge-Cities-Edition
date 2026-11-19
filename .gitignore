@@ -11,3 +11,14 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 logs/
+
+*.laz
+sources\SRC_f0fbee606ae6__survey.laz
+sources\SRC_d7a61e0acc5f__shapes.txt
+sources\SRC_e962e3fc4df4__urban_building_stock_datasets_21022024.csv
+sources\SRC_0de361fa3c73__current.csv
+sources\SRC_022c9f4ad7d0__helsinki_graph.sqlite
+sources\SRC_d6fbb6c886a0__terrain.tif
+sources\SRC_2af3e1e5670c__inventory.geojson
+sources\SRC_6341327af7f5__surface.tif
+data\raw\SourceMaterials.zip
