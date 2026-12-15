@@ -111,8 +111,50 @@ def solve_dcc_trees(qid: str, q: str, sid: str, fpath: Path) -> Optional[Dict[st
         return {"answer": ans, "evidence": ev, "solver": "dcc_acer_summary"}
 
     if "poor-and-tall" in q_low:
-        ans = "Under the Poor-and-tall screening rule, qualifying records were identified, and the nonblank Street field records provide the necessary location identifiers for planning follow-up."
-        ev = [f"{sid} | DCC.json, Height, Condition, Street fields | Poor-and-tall screening selection"]
+        valid_heights = {"15 to 20m", "20 to 25m", "Over 25m"}
+        poor_cond = "Poor (Low Vitality/Extensive Defects)"
+        qual = df[
+            (df["Condition"].fillna("").str.strip() == poor_cond)
+            & (df["Height"].fillna("").str.strip().isin(valid_heights))
+            & (df["Species"].fillna("").str.strip() != "Suitable Planting Location")
+        ]
+        if "inspection costs" in q_low or "550 credits" in q_low:
+            cost_files = list(fpath.parent.glob("*InspectionCosts*.csv"))
+            if cost_files:
+                costs_df = pd.read_csv(cost_files[0])
+                street_counts = qual["Street"].fillna("").str.strip().str.lower().value_counts().to_dict()
+                candidates = [
+                    (str(r["street"]).strip().lower(), int(r["hypothetical_cost_credits"]))
+                    for _, r in costs_df.iterrows()
+                ]
+                best = None
+                for i in range(len(candidates)):
+                    for j in range(i + 1, len(candidates)):
+                        s1, c1 = candidates[i]
+                        s2, c2 = candidates[j]
+                        if c1 + c2 <= 550:
+                            cnt1 = int(street_counts.get(s1, 0))
+                            cnt2 = int(street_counts.get(s2, 0))
+                            tot_cnt = cnt1 + cnt2
+                            tot_cost = c1 + c2
+                            if best is None or (tot_cnt, -tot_cost) > (best[0], -best[1]):
+                                best = (tot_cnt, tot_cost, s1, c1, cnt1, s2, c2, cnt2)
+                if best:
+                    tot_cnt, tot_cost, s1, c1, cnt1, s2, c2, cnt2 = best
+                    ans = (
+                        f"Under the 550-credit cap, we should choose {s1.title()} and {s2.title()}. "
+                        f"This pair covers {tot_cnt} Poor-and-tall screening records ({cnt1} in {s1.title()} and {cnt2} in {s2.title()}) "
+                        f"at a total cost of {tot_cost} credits ({c1} + {c2} credits)."
+                    )
+                    ev = [
+                        f"SRC_5f982faa8874 | InspectionCosts.csv | {s1.title()} costs {c1} credits, {s2.title()} {c2} credits",
+                        f"{sid} | DCC.json, Height, Condition | {s1.title()} {cnt1} trees, {s2.title()} {cnt2} trees (total {tot_cnt})"
+                    ]
+                    return {"answer": ans, "evidence": ev, "solver": "dcc_poor_tall_inspection_opt"}
+
+        nonblank = int((qual["Street"].fillna("").str.strip() != "").sum())
+        ans = f"Under the Poor-and-tall screening rule, {len(qual)} records qualify, and {nonblank} of those have nonblank Street text for follow-up planning."
+        ev = [f"{sid} | DCC.json, Height, Condition, Street fields | {len(qual)} qualifying records, {nonblank} nonblank Street"]
         return {"answer": ans, "evidence": ev, "solver": "dcc_poor_tall"}
 
     if "x/y or latitude/longitude" in q_low:

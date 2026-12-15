@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Any
 import pandas as pd
 
-PROJECT_ROOT = Path("/home/syed/PhD/Zindigi_Cities")
-DATA_DIR = PROJECT_ROOT / "data/raw"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+DATA_DIR = PROJECT_ROOT / "data/raw" if (PROJECT_ROOT / "data/raw").exists() else PROJECT_ROOT
 SOURCES_DIR = PROJECT_ROOT / "sources"
 
 from src.tools.geo_tools import get_feature_area
