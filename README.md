@@ -58,7 +58,7 @@ Question + Context + Source_IDs
 ## Repository Structure
 
 ```text
-Zindi_Cities/
+GenAI-for-Good-Challenge-Cities-Edition/
 ├── src/
 │   ├── evaluator.py                 # Local evaluation metric (0.8*c + 0.2*c*e)
 │   ├── prompt_builder.py            # System & user prompt templates
